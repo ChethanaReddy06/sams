@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SAMS | Seat Selection</title>
+<style>
+:root { 
+  --primary:#5e3505; 
+  --secondary:#ffd54f; 
+  --accent:#ee6c4d; 
+  --bg:#f7f7f7; 
+  --text:#1a1a1a; 
+  --radius:12px; 
+  --shadow:0 6px 16px rgba(0,0,0,0.08); 
+  --gradient:linear-gradient(135deg,var(--primary),var(--secondary)); 
+}
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Poppins",sans-serif;
+}
+body{
+  background:var(--bg);
+  color:var(--text);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  min-height:100vh;
+}
+header{ 
+  text-align:center;
+  background:var(--gradient);
+  color:white;
+  padding:2rem 1rem;
+  border-radius:0 0 var(--radius) var(--radius);
+  width:100%;
+  box-shadow:var(--shadow);
+}
+header h1{
+  font-size:2rem;
+  font-weight:700;
+}
+.event-info{
+  background:white;
+  box-shadow:var(--shadow);
+  border-radius:var(--radius);
+  margin:2rem 0 1rem;
+  padding:1.5rem 2rem;
+  max-width:600px;
+  width:90%;
+  text-align:center;
+  border-left:6px solid var(--primary);
+}
+.event-info h2{
+  color:var(--primary);
+  margin-bottom:0.3rem;
+}
+.seat-map{
+  display:grid;
+  grid-template-columns:repeat(10,1fr);
+  gap:10px;
+  background:white;
+  box-shadow:var(--shadow);
+  border-radius:var(--radius);
+  padding:2rem;
+  width:90%;
+  max-width:600px;
+  justify-items:center;
+  border:2px solid var(--secondary);
+}
+.seat{
+  width:36px;
+  height:36px;
+  border-radius:8px;
+  font-weight:600;
+  font-size:0.8rem;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  transition:all .2s ease;
+  user-select:none;
+}
+.seat.available{
+  background:#fdf2c3;
+  color:#805600;
+  border:1px solid #f4d35e
+}
+.seat.available:hover{
+  transform:scale(1.1);
+  background:#ffe680;
+}
+.seat.selected{
+  background:var(--gradient);
+  color:white;
+  transform:scale(1.1);
+}
+.seat.booked{
+  background:#f8d7da;
+  color:#721c24;
+  border:1px solid #f5c2c7;
+  cursor:not-allowed;
+  opacity:0.8;
+}
+.seat.reserved{
+  background:#ffdede;
+  color:#7a2b2b;
+  border:1px dashed #ff9b9b;
+  cursor:not-allowed;
+  opacity:0.95;
+}
+.seat.vip{
+  background:#c3e6cb;
+  border:1px solid #28a745;
+  color:#155724;
+  cursor:not-allowed;
+}
+.seat.ordinary{
+  background:#ffeeba;
+  border:1px solid #ffc107;
+  color:#856404;
+}
+.seat.balcony{
+  background:#b8daff;
+  border:1px solid #004085;
+  color:#004085;
+}
+.legend{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:1rem;
+  margin:1.5rem 0;
+  flex-wrap:wrap;
+}
+.legend-item{
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+  font-size:.9rem;
+  color:#444;
+}
+.legend-box{
+  width:18px;
+  height:18px;
+  border-radius:4px;
+}
+.vip-box{
+  background:#c3e6cb;
+  border:1px solid #28a745;
+}
+.ordinary-box{
+  background:#ffeeba;
+  border:1px solid #ffc107;
+}
+.balcony-box{
+  background:#b8daff;
+  border:1px solid #004085;
+}
+.selected-box{
+  background:var(--gradient);
+}
+.booked-box{
+  background:#f8d7da;
+  border:1px solid #f5c2c7;
+}
+.summary{
+  background:white;
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:1rem 2rem;
+  text-align:center;
+  width:90%;
+  max-width:600px;
+  margin-bottom:2rem;
+  border-left:6px solid var(--primary);
+}
+.proceed-btn{
+  background:var(--gradient);
+  color:white;
+  border:none;
+  padding:.9rem 2rem;
+  border-radius:var(--radius);
+  font-weight:600;
+  font-size:1rem;
+  cursor:pointer;
+  box-shadow:var(--shadow);
+  margin:1.5rem 0 2rem;
+  transition:transform .3s ease,box-shadow .3s ease;
+}
+.proceed-btn:hover{
+  transform:scale(1.05);
+  box-shadow:0 12px 24px rgba(0,0,0,0.2);
+}
+.proceed-btn:disabled {
+  background: #cccccc;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+footer{
+  text-align:center;
+  background:var(--gradient);
+  color:white;
+  padding:1rem;
+  font-size:.9rem;
+  width:100%;
+  margin-top:auto;
+}
+@media(max-width:600px){
+  .seat-map{
+    grid-template-columns:repeat(6,1fr);
+    padding:1.5rem;
+  }
+  .legend {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Seat Selection</h1>
+  <p>Choose your preferred seats for the event</p>
+</header>
+
+<div class="event-info">
+  <h2 id="eventName">🎶 Event Name</h2>
+  <span id="eventDate">📅 Date: TBA</span><br>
+  <span>Venue: RGUKT Auditorium</span>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-box vip-box"></div> VIP (Guest Only)</div>
+  <div class="legend-item"><div class="legend-box ordinary-box"></div> Ordinary (₹100)</div>
+  <div class="legend-item"><div class="legend-box balcony-box"></div> Balcony (₹150)</div>
+  <div class="legend-item"><div class="legend-box selected-box"></div> Selected</div>
+  <div class="legend-item"><div class="legend-box booked-box"></div> Booked / Reserved</div>
+</div>
+
+<div class="seat-map" id="seat-map"></div>
+
+<div class="summary" id="summary">
+  <span><strong>Selected Seats:</strong> None</span>
+  <span><strong>Total:</strong> ₹0</span>
+</div>
+
+<button class="proceed-btn" id="proceed-btn" disabled>Proceed to Payment</button>
+
+<script>
+// Get event details from URL parameters
+const params = new URLSearchParams(window.location.search);
+const eventNameParam = params.get("name") || params.get("event") || "Artificial Intelligence";
+const eventDateParam = params.get("date") || "November 20, 2023";
+
+document.getElementById("eventName").textContent = "🎶 " + decodeURIComponent(eventNameParam);
+document.getElementById("eventDate").textContent = "📅 Date: " + decodeURIComponent(eventDateParam);
+
+const seatMap = document.getElementById("seat-map");
+const summary = document.getElementById("summary");
+const proceedBtn = document.getElementById("proceed-btn");
+
+const rows = 8, cols = 10;
+const seatPrices = { ordinary: 100, balcony: 150 };
+const seatCategories = new Map();
+const selectedSeats = new Set();
+
+// Pre-booked seats for demonstration
+const preBookedSeats = ['A1', 'A2', 'A3', 'B5', 'B6', 'C3', 'D7', 'E2', 'F4', 'G8'];
+const reservedSeats = ['B2', 'C5', 'D3', 'E7'];
+
+// Build seats grid
+function buildSeats() {
+  seatMap.innerHTML = "";
+  
+  for (let i = 0; i < rows; i++) {
+    const rowLetter = String.fromCharCode(65 + i);
+    for (let j = 1; j <= cols; j++) {
+      const seatId = rowLetter + j;
+      const seat = document.createElement("div");
+      seat.classList.add("seat");
+      seat.textContent = j;
+
+      let category;
+      if (i === 0) category = "vip";
+      else if (i >= 6) category = "balcony";
+      else category = "ordinary";
+
+      seat.classList.add(category);
+      seat.dataset.id = seatId;
+      seat.dataset.category = category;
+
+      // Check if seat is pre-booked or reserved
+      if (preBookedSeats.includes(seatId)) {
+        seat.classList.add("booked");
+        seat.title = "Already Booked";
+      } else if (reservedSeats.includes(seatId)) {
+        seat.classList.add("reserved");
+        seat.title = "Reserved (pending payment)";
+      } else if (category === "vip") {
+        seat.classList.add("booked");
+        seat.title = "VIP Seat (Guest Only)";
+      } else {
+        seat.classList.add("available");
+        seat.addEventListener("click", () => toggleSeat(seat, seatId));
+      }
+
+      seatMap.appendChild(seat);
+      seatCategories.set(seatId, category);
+    }
+  }
+  updateSummary();
+}
+
+// Toggle seat selection
+function toggleSeat(seat, seatId) {
+  if (seat.classList.contains("booked") || seat.classList.contains("reserved")) return;
+
+  if (seat.classList.contains("selected")) {
+    seat.classList.remove("selected");
+    seat.classList.add("available");
+    selectedSeats.delete(seatId);
+  } else {
+    seat.classList.remove("available");
+    seat.classList.add("selected");
+    selectedSeats.add(seatId);
+  }
+  updateSummary();
+}
+
+// Update summary information
+function updateSummary() {
+  let total = 0;
+  selectedSeats.forEach(id => {
+    const cat = seatCategories.get(id);
+    total += seatPrices[cat] || 0;
+  });
+  
+  summary.innerHTML = `
+    <span><strong>Selected Seats:</strong> ${selectedSeats.size > 0 ? Array.from(selectedSeats).join(", ") : "None"}</span>
+    <span><strong>Total:</strong> ₹${total}</span>
+  `;
+  
+  // Enable/disable proceed button based on selection
+  proceedBtn.disabled = selectedSeats.size === 0;
+}
+// Proceed to payment
+proceedBtn.addEventListener("click", () => {
+  if (selectedSeats.size === 0) {
+    alert("Please select at least one seat to proceed!");
+    return;
+  }
+
+  const total = Array.from(selectedSeats).reduce((sum, id) => sum + (seatPrices[seatCategories.get(id)] || 0), 0);
+  const seatsString = Array.from(selectedSeats).join(",");
+  
+  // Redirect to payment page with selected seats data
+  window.location.href = `payment_page.html?event=${encodeURIComponent(eventNameParam)}&seats=${encodeURIComponent(seatsString)}&total=${total}`;
+});
+
+// Proceed to payment
+
+
+// Build initial UI
+buildSeats();
+</script>
+
+<footer>© 2025 Team 5G | Student Auditorium Management Software</footer>
+</body>
+</html>

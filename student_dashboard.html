@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAMS | Student Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #5e3505;
+            --secondary: #ffd54f;
+            --bg: #f9f9f9;
+            --text: #1a1a1a;
+            --radius: 14px;
+            --shadow: 0 6px 16px rgba(0,0,0,0.1);
+            --gradient: linear-gradient(135deg, var(--primary), var(--secondary));
+            --sidebar-width: 250px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Poppins", sans-serif;
+            transition: all 0.25s ease;
+        }
+
+        html, body {
+            height: 100%;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ===== Sidebar ===== */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--primary);
+            color: #fff;
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            z-index: 100;
+        }
+
+        .sidebar h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+
+        .sidebar a {
+            color: #fff;
+            text-decoration: none;
+            padding: .7rem 1rem;
+            border-radius: 10px;
+            display: block;
+            font-weight: 500;
+        }
+
+        .sidebar a.active, .sidebar a:hover {
+            background: var(--secondary);
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 0.5rem;
+            z-index: 101;
+            cursor: pointer;
+        }
+
+        /* ===== Main Content ===== */
+        .main {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            background: #fffaf3;
+            min-height: 100vh;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* ===== Dashboard Section ===== */
+        .dashboard-banner {
+            background: var(--gradient);
+            color: #fff;
+            padding: 1.2rem 1.6rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .dashboard-banner h1 {
+            font-size: 1.6rem;
+        }
+
+        .dashboard-banner span {
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        .flash-news {
+            background: var(--secondary);
+            color: var(--primary);
+            padding: .6rem 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            font-weight: 500;
+            text-align: center;
+            animation: pulse 3s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: #fff;
+            padding: 1rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: transform .3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card i {
+            font-size: 2.2rem;
+            color: var(--primary);
+            margin-bottom: .5rem;
+        }
+
+        .stat-card h3 {
+            font-size: 1.4rem;
+            color: var(--primary);
+            margin-bottom: .3rem;
+        }
+
+        .stat-card p {
+            color: #666;
+        }
+
+        /* ===== Events & Tables ===== */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1rem;
+        }
+
+        .card {
+            background: #fff;
+            padding: 1rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--gradient);
+            color: #fff;
+            font-weight: 600;
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            background: var(--secondary);
+            color: var(--primary);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+        }
+
+        .btn-book {
+            background: var(--gradient);
+            color: #fff;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            transition: background 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-book:hover {
+            background: #ffb74d;
+        }
+
+        /* ===== Profile ===== */
+        #profile .card {
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            background: #fff;
+            text-align: left;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        #profile .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.18);
+        }
+
+        #profile .card p {
+            margin: 0.5rem 0;
+            font-size: 0.95rem;
+        }
+
+        #profile .card button {
+            margin-top: 0.8rem;
+            width: 100%;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        #profile .card button:hover {
+            background: var(--secondary);
+            color: var(--primary);
+        }
+
+        /* ===== Tables (Bookings & Pending) ===== */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            background: #fff;
+            box-shadow: var(--shadow);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        thead {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        thead th {
+            padding: 0.9rem;
+            font-weight: 600;
+            text-align: left;
+        }
+
+        tbody td {
+            padding: 0.8rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tbody tr:hover {
+            background: #fff5e6;
+        }
+
+        .btn-download, .btn-cancel {
+            padding: 0.4rem 0.8rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn-download {
+            background: var(--secondary);
+            color: var(--primary);
+        }
+
+        .btn-cancel {
+            background: #f44336;
+            color: #fff;
+        }
+
+        .btn-download:hover {
+            background: #ffeb99;
+        }
+
+        .btn-cancel:hover {
+            background: #d32f2f;
+        }
+
+        /* ===== Event Cards Styling ===== */
+        #eventCards .card {
+            border: 1px solid #eee;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        #eventCards .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+
+        #eventCards .card h3 {
+            color: var(--primary);
+            margin-bottom: 0.4rem;
+        }
+
+        #eventCards .card p {
+            color: #555;
+            font-size: 0.95rem;
+        }
+
+        /* ===== Modal ===== */
+        .modal {
+            position: fixed;
+            left: 0;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            visibility: hidden;
+            opacity: 0;
+            transition: all .2s;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: #fff;
+            padding: 1.4rem;
+            border-radius: 10px;
+            width: 380px;
+            max-width: 95%;
+            box-shadow: var(--shadow);
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: .5rem;
+            margin: .35rem 0;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .save-btn {
+            background: var(--primary);
+            color: #fff;
+            padding: .6rem 1rem;
+            border-radius: 8px;
+            border: none;
+        }
+
+        .cancel-btn {
+            background: #ccc;
+            padding: .6rem 1rem;
+            border-radius: 8px;
+            border: none;
+            margin-left: .6rem;
+        }
+
+        /* ===== Responsive Design ===== */
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main {
+                margin-left: 0;
+                width: 100%;
+            }
+            
+            .menu-toggle {
+                display: block;
+            }
+            
+            .dashboard-banner {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            }
+            
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+            
+            .main {
+                padding: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-banner h1 {
+                font-size: 1.3rem;
+            }
+            
+            .flash-news {
+                font-size: 0.9rem;
+            }
+        }
+
+        /* No bookings message */
+        .no-bookings {
+            text-align: center;
+            padding: 2rem;
+            background: #fff;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-top: 1rem;
+        }
+
+        .no-bookings i {
+            font-size: 3rem;
+            color: #ccc;
+            margin-bottom: 1rem;
+        }
+
+        .no-bookings p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+    <button class="menu-toggle" id="menuToggle">
+        <i class='bx bx-menu'></i>
+    </button>
+    
+    <aside class="sidebar" id="sidebar">
+        <h2>SAMS</h2>
+        <a href="#" class="nav-link active" data-target="dashboard">Dashboard</a>
+        <a href="#" class="nav-link" data-target="bookings">My Bookings</a>
+        <a href="#" class="nav-link" data-target="pending">Pending</a>
+        <a href="#" class="nav-link" data-target="events">Events</a>
+        <a href="#" class="nav-link" data-target="profile">Profile</a>
+        <a href="#" id="logout">Logout</a>
+    </aside>
+
+    <main class="main">
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="section active">
+            <div class="dashboard-banner">
+                <h1>Welcome Back, <span id="studentName">student</span> 👋</h1>
+                <p style="font-size:0.9rem;opacity:0.9;">Have a productive day ahead!</p>
+            </div>
+            <h2 style="margin-bottom:1rem;">Latest Announcements</h2>
+            <div class="flash-news" id="flashText">Artificial Intelligence Workshop | Swathi Muddamu Success Story | The Tiger: Journey to Success</div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class='bx bx-calendar-event'></i>
+                    <h3>3</h3>
+                    <p>Upcoming Events</p>
+                </div>
+                <div class="stat-card">
+                    <i class='bx bx-book-content'></i>
+                    <h3>0</h3>
+                    <p>My Bookings</p>
+                </div>
+                <div class="stat-card">
+                    <i class='bx bx-time-five'></i>
+                    <h3>0</h3>
+                    <p>Pending Reservations</p>
+                </div>
+                <div class="stat-card">
+                    <i class='bx bx-bulb'></i>
+                    <h3>Tip</h3>
+                    <p>Consistency is the key to success. Keep learning!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- BOOKINGS -->
+        <section id="bookings" class="section">
+            <h2>My Confirmed Bookings</h2>
+            <div class="no-bookings">
+                <i class='bx bx-calendar-x'></i>
+                <p>No bookings yet</p>
+                <p style="margin-top: 0.5rem; font-size: 0.9rem;">You haven't made any bookings yet. Explore events and book your seat!</p>
+            </div>
+        </section>
+
+        <!-- PENDING -->
+        <section id="pending" class="section">
+            <h2>Pending Reservations</h2>
+            <div class="no-bookings">
+                <i class='bx bx-time'></i>
+                <p>No pending reservations</p>
+                <p style="margin-top: 0.5rem; font-size: 0.9rem;">You don't have any pending reservations at the moment.</p>
+            </div>
+        </section>
+
+        <!-- EVENTS -->
+        <section id="events" class="section">
+            <h2>Upcoming Events</h2>
+            <div id="eventCards" class="card-grid">
+                <div class="card">
+                    <h3>Artificial Intelligence</h3>
+                    <p><strong>📅</strong> November 20, 2023</p>
+                    <p>The future changing technology - Explore the latest advancements in AI and machine learning.</p>
+                    <a href="seat_selection.html" class="btn-book">Book Now</a>
+                </div>
+                <div class="card">
+                    <h3>Swathi Muddamu</h3>
+                    <p><strong>📅</strong> November 25, 2023</p>
+                    <p>Her success story from childhood - An inspiring journey from humble beginnings to success.</p>
+                    <a href="seat_selection.html" class="btn-book">Book Now</a>
+                </div>
+                <div class="card">
+                    <h3>The Tiger</h3>
+                    <p><strong>📅</strong> December 2, 2023</p>
+                    <p>Her boldness and her struggles to get success - A story of resilience and determination.</p>
+                    <a href="seat_selection.html" class="btn-book">Book Now</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROFILE -->
+        <section id="profile" class="section">
+            <h2>Profile</h2>
+            <div class="card">
+                <p><strong>Name:</strong> <span id="displayName">student</span></p>
+                <p><strong>Email:</strong> <span id="displayEmail">student@example.com</span></p>
+                <p><strong>Department:</strong> <span id="displayDept">Computer Science</span></p>
+                <p><strong>Year:</strong> <span id="displayYear">3rd Year</span></p>
+                <button class="btn" onclick="openProfileModal()">Edit Profile</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Profile Modal -->
+    <div id="profileModal" class="modal" aria-hidden="true">
+        <div class="modal-content">
+            <h3>Edit Profile</h3>
+            <form id="profileForm">
+                <input type="hidden" id="user_id" value="12345" />
+                <label>Name</label>
+                <input type="text" id="username" value="student" required />
+                <label>Email</label>
+                <input type="email" id="email" value="student@example.com" required />
+                <label>Department</label>
+                <input type="text" id="department" value="Computer Science" />
+                <label>Year</label>
+                <input type="text" id="year" value="3rd Year" />
+                <div style="text-align:center;margin-top:8px">
+                    <button type="button" class="save-btn" onclick="saveProfile()">Save</button>
+                    <button type="button" class="cancel-btn" onclick="closeProfileModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Navigation functionality
+        document.querySelectorAll('.nav-link').forEach(a => {
+            a.addEventListener('click', e => {
+                e.preventDefault();
+                document.querySelectorAll('.nav-link').forEach(x => x.classList.remove('active'));
+                a.classList.add('active');
+                const t = a.dataset.target;
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                document.getElementById(t).classList.add('active');
+                
+                // Close mobile menu after navigation
+                if (window.innerWidth <= 992) {
+                    document.getElementById('sidebar').classList.remove('active');
+                }
+            });
+        });
+
+        // Mobile menu toggle
+        document.getElementById('menuToggle').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('active');
+        });
+
+        // Logout functionality
+        document.getElementById('logout').addEventListener('click', e => {
+            e.preventDefault();
+            if (confirm('Are you sure you want to logout?')) {
+                alert('You have been logged out successfully!');
+                // In a real application, this would redirect to login page
+                // window.location = 'login_signup.html';
+            }
+        });
+
+        // Profile modal functions
+        function openProfileModal() {
+            document.getElementById('profileModal').classList.add('active');
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profileModal').classList.remove('active');
+        }
+
+        function saveProfile() {
+            const name = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const dept = document.getElementById('department').value;
+            const year = document.getElementById('year').value;
+            
+            // Update profile display
+            document.getElementById('displayName').textContent = name;
+            document.getElementById('displayEmail').textContent = email;
+            document.getElementById('displayDept').textContent = dept;
+            document.getElementById('displayYear').textContent = year;
+            document.getElementById('studentName').textContent = name;
+            
+            alert('Profile updated successfully!');
+            closeProfileModal();
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const menuToggle = document.getElementById('menuToggle');
+            
+            if (window.innerWidth <= 992 && 
+                !sidebar.contains(event.target) && 
+                !menuToggle.contains(event.target) && 
+                sidebar.classList.contains('active')) {
+                sidebar.classList.remove('active');
+            }
+        });
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 992) {
+                document.getElementById('sidebar').classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
